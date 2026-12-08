@@ -7,7 +7,7 @@
 <meta name="description" content="pyx.co.jp - Something new is taking flight.">
 <title>pyx.co.jp - Something new is taking flight.</title>
 <!--
-  Ink on washi: a dragon of sumi black, green and orange ink drifts across a sheet of
+  Ink on washi: a dragon of pale grey, teal and blue-violet ink drifts across a sheet of
   handmade paper, chasing an orange pearl.
 
   The ink is a GPU fluid simulation (WebGL2): semi-Lagrangian advection, vorticity
@@ -68,18 +68,6 @@
     opacity: 0; filter: blur(10px);
     animation: emerge 5s ease-out 7.4s forwards;
   }
-  /* Fine ink corners, like the border ruled around a hanging scroll */
-  .frame { position: fixed; inset: clamp(14px, 3vmin, 32px); z-index: 2; pointer-events: none; opacity: 0; animation: fadein 3s ease-out 9s forwards; }
-  .frame i { position: absolute; width: clamp(18px, 3.4vmin, 32px); height: clamp(18px, 3.4vmin, 32px); border: 0 solid rgba(28, 27, 24, .5); }
-  .frame i::after { content: ""; position: absolute; width: 45%; height: 45%; border: 0 solid rgba(28, 27, 24, .5); }
-  .frame .tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
-  .frame .tl::after { top: 5px; left: 5px; border-top-width: 1px; border-left-width: 1px; }
-  .frame .tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
-  .frame .tr::after { top: 5px; right: 5px; border-top-width: 1px; border-right-width: 1px; }
-  .frame .bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
-  .frame .bl::after { bottom: 5px; left: 5px; border-bottom-width: 1px; border-left-width: 1px; }
-  .frame .br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
-  .frame .br::after { bottom: 5px; right: 5px; border-bottom-width: 1px; border-right-width: 1px; }
 
   @keyframes ink { to { opacity: 1; filter: blur(0); transform: none; } }
   @keyframes emerge { to { opacity: 1; filter: blur(0); } }
@@ -87,20 +75,19 @@
   @keyframes pop { to { transform: rotate(45deg) scale(1); } }
   @keyframes fadein { to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
-    #title h1 span, #title p, .frame { animation: none; opacity: 1; filter: none; transform: none; }
+    #title h1 span, #title p { animation: none; opacity: 1; filter: none; transform: none; }
     #title .rule { animation: none; width: clamp(140px, 26vw, 380px); }
     #title .rule b { animation: none; transform: rotate(45deg); }
   }
 </style>
 </head>
 <body>
-<canvas id="sky" aria-label="A dragon of black, green and orange ink drifts across handmade paper"></canvas>
+<canvas id="sky" aria-label="A dragon of pale grey, teal and blue-violet ink drifts across handmade paper"></canvas>
 <main id="title">
   <h1 id="brand">pyx.co.jp</h1>
   <div class="rule" aria-hidden="true"><b></b></div>
   <p>Something new is taking flight.</p>
 </main>
-<div class="frame" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
 
 <script>
 (function () {
@@ -295,7 +282,7 @@
     '}'
   ].join('\n');
 
-  // Ink on paper. dye.r = sumi black, dye.g = orange, dye.b = green.
+  // Ink on paper. dye.r = deep green, dye.g = pale blue-violet, dye.b = pale teal.
   // Each pigment absorbs its own share of the light (Beer-Lambert), so overlapping
   // inks darken and dull together like real washes instead of glowing.
   FS.final = NOISE + [
@@ -312,9 +299,9 @@
     '  float tB = load(texture(uDye, uv - vec2(0.0, e.y))), tT = load(texture(uDye, uv + vec2(0.0, e.y)));',
     '  float edge = length(vec2(tL - tR, tB - tT));',
     '  float thirst = 0.8 + 0.4 * paper.a;',
-    '  vec3 ab = vec3(0.60, 0.58, 0.52) * max(d.r - 0.012, 0.0)   // usuzumi: a thin, pale grey sumi',
-    '          + vec3(0.03, 0.80, 2.30) * d.g',
-    '          + vec3(1.70, 0.48, 1.25) * d.b;',
+    '  vec3 ab = vec3(0.50, 0.22, 0.60) * max(d.r - 0.012, 0.0)   // a thin wash of deep green',
+    '          + vec3(0.55, 0.75, 0.07) * d.g',
+    '          + vec3(1.60, 0.40, 0.30) * d.b;',
     '  ab = ab * thirst + vec3(1.0, 0.97, 0.92) * edge * 0.9;   // a wash dries darker at its rim',
     '  vec3 col = paper.rgb * exp(-ab * uFade);',
     '  vec2 q = (uv - 0.5) * vec2(uAspect, 1.0);',
@@ -553,7 +540,7 @@
     for (k = 0; k <= SEG; k++) {
       sg = segs[k];
       var width = (0.6 + 4.2 * Math.pow(1 - sg.s, 0.8)) * SC;
-      wInk(sg.x, sg.y, width * 0.55, 0.030 * (0.45 + 0.55 * (1 - sg.s)) * f, 0, 0.016 * sg.s * f);
+      wInk(sg.x, sg.y, width * 0.55, 0.014 * (0.45 + 0.55 * (1 - sg.s)) * f, 0, 0.016 * sg.s * f);
       if (havePrev && dt > 0) {
         var mvx = (sg.x - prevX[k]) / dt, mvy = (sg.y - prevY[k]) / dt;
         wVel(sg.x, sg.y, width * 0.8, mvx * 0.03 * f, mvy * 0.03 * f);
@@ -578,7 +565,7 @@
 
     // Head: a dense core, antler-like horns swept back, long whiskers that trail and sway
     var hd = segs[0];
-    wInk(hd.x, hd.y, 2.6 * SC, 0.07 * f, 0, 0);
+    wInk(hd.x, hd.y, 2.6 * SC, 0, 0, 0.012 * f);
     for (side = -1; side <= 1; side += 2) {
       for (var n = 1; n <= 8; n++) {
         wInk(hd.x - hd.fx * n * 0.9 * SC + side * hd.nx * n * 0.7 * SC,
@@ -595,8 +582,8 @@
     var pr = (4.2 + Math.sin(T * 7) * 0.5) * SC;
     var px = hd.x + hd.fx * 9 * SC + Math.cos(T * 2.2) * 1.2 * SC;
     var py = hd.y + hd.fy * 9 * SC + Math.sin(T * 2.2) * 1.2 * SC;
-    wInk(px, py, pr * 0.8, 0, 0.12 * f, 0);
-    if (Math.sin(T * 5) > 0.6) wInk(px + Math.cos(T * 9) * 6 * SC, py + Math.sin(T * 9) * 6 * SC, 1.1 * SC, 0, 0.08 * f, 0);
+    wInk(px, py, pr * 0.8, 0, 0.05 * f, 0);
+    if (Math.sin(T * 5) > 0.6) wInk(px + Math.cos(T * 9) * 6 * SC, py + Math.sin(T * 9) * 6 * SC, 1.1 * SC, 0, 0.035 * f, 0);
 
     // Breath: every so often the dragon exhales a plume of orange and green at the pearl
     var cyc = ((T - 5) % 13 + 13) % 13, LEN = 1.4;
